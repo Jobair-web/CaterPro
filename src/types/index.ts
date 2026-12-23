@@ -118,8 +118,10 @@ export interface Stats {
   revenueReceived?: number; awaitingPayment?: number; pendingPayment?: number;
   totalPackages?: number; totalCustomers?: number; totalManagers?: number;
   totalUsers?: number; totalTransactions?: number; wishlistCount?: number;
-  monthlyRevenue?: { month: string; revenue: number; bookings?: number }[];
-  bookingsByStatus?: { status: string; count: number }[] | Record<string, number>;
+ monthlyRevenue?: { month: string | number; label?: string; revenue: number; bookings?: number; transactions?: number }[];
+bookingsByStatus?: { status: string; count: number }[] | Record<string, number>;
+statusDistribution?: { status: string; count: number }[];
+statusBreakdown?: { status: string; count: number }[];
   popularPackages?: { title?: string; name?: string; bookings?: number; count?: number; revenue?: number }[];
   recentBookings?: Booking[];
   [key: string]: unknown;

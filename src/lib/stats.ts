@@ -13,8 +13,9 @@ export function monthlySeries(
 ): { month: string; revenue: number; bookings: number }[] {
   if (stats?.monthlyRevenue?.length) {
     return stats.monthlyRevenue.map((m) => ({
-      month: String(m.month), revenue: num(m.revenue), bookings: num(m.bookings),
-    }));
+  month: m.label || String(m.month), revenue: num(m.revenue),
+  bookings: num(m.bookings ?? m.transactions),
+}));
   }
   const map = new Map<string, { month: string; revenue: number; bookings: number; sort: number }>();
   const bucket = (iso?: string) => {
