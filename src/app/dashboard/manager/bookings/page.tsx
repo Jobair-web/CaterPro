@@ -66,6 +66,24 @@ export default function ManagerBookings() {
                     <Button size="sm" variant="outline" onClick={() => setDetails(b)}>
                       <Eye className="h-4 w-4" /> Details
                     </Button>
+                    {bookingStatus(b) === "Confirmed" && (
+  <Button size="sm" loading={actingId === bookingId(b)}
+    onClick={() => setStatus(b, "Preparation", "Booking moved to Preparation.")}>
+    Start preparation
+  </Button>
+)}
+{bookingStatus(b) === "Preparation" && (
+  <Button size="sm" loading={actingId === bookingId(b)}
+    onClick={() => setStatus(b, "In Progress", "Booking is now In Progress.")}>
+    Start event
+  </Button>
+)}
+{bookingStatus(b) === "In Progress" && (
+  <Button size="sm" loading={actingId === bookingId(b)}
+    onClick={() => setStatus(b, "Completed", "Booking completed — payment is now open for the customer.")}>
+    Mark completed
+  </Button>
+)}
                     {bookingStatus(b) === "Pending" && (
                       <>
                         <Button size="sm" loading={actingId === bookingId(b)}
