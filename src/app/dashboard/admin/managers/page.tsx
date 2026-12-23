@@ -46,10 +46,10 @@ export default function AdminManagers() {
     try {
       await apiPost("/api/admin/managers", {
         name: values.name.trim(), email: values.email.trim(), password: values.password,
-        phone: values.phone?.trim() || undefined,
         businessProfile: {
           businessName: values.businessName?.trim() || undefined,
           description: values.businessDescription?.trim() || undefined,
+          contactNumber: values.phone?.trim() || undefined,
           address: values.businessAddress?.trim() || undefined,
         },
       });
@@ -114,7 +114,7 @@ export default function AdminManagers() {
                   </span>
                 </Td>
                 <Td>{m.businessProfile?.businessName || "—"}</Td>
-                <Td>{m.phone || m.businessProfile?.phone || "—"}</Td>
+                <Td>{m.phone || m.businessProfile?.contactNumber || m.businessProfile?.phone || "—"}</Td>
                 <Td>{formatDate(m.createdAt)}</Td>
                 <Td><Badge tone={m.isActive === false ? "red" : "green"}>{m.isActive === false ? "Deactivated" : "Active"}</Badge></Td>
                 <Td>
@@ -182,7 +182,8 @@ export default function AdminManagers() {
           <div className="space-y-6">
             <dl className="grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-2">
               {[
-                ["Email", detailUser.email], ["Phone", detailUser.phone || "—"],
+                ["Email", detailUser.email],
+                ["Phone", detailUser.phone || detailUser.businessProfile?.contactNumber || "—"],
                 ["Business", detailUser.businessProfile?.businessName || "—"],
                 ["Address", detailUser.businessProfile?.address || "—"],
                 ["Status", detailUser.isActive === false ? "Deactivated" : "Active"],

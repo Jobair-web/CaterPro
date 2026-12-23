@@ -42,8 +42,8 @@ export default function AdminCategories() {
     setEditing(cat);
     form.reset({
       name: cat.name, description: cat.description ?? "",
-   image: cat.imageOrIcon?.startsWith("http") ? cat.imageOrIcon : cat.image ?? "",
-icon: cat.icon ?? "",
+      image: cat.imageOrIcon?.startsWith("http") ? cat.imageOrIcon : cat.image ?? "",
+      icon: cat.icon ?? (cat.imageOrIcon && !cat.imageOrIcon.startsWith("http") ? cat.imageOrIcon : ""),
     });
     setFormOpen(true);
   };
@@ -96,10 +96,10 @@ icon: cat.icon ?? "",
               <Card key={idOf(cat) || cat.name} className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lift">
                 <div className="relative h-40 shrink-0 bg-forest">
                   {(cat.imageOrIcon?.startsWith("http") ? cat.imageOrIcon : cat.image) ? (
-  <Image src={(cat.imageOrIcon?.startsWith("http") ? cat.imageOrIcon : cat.image) as string} alt={cat.name} fill sizes="(max-width:640px) 100vw,33vw" className="object-cover" />
+                    <Image src={(cat.imageOrIcon?.startsWith("http") ? cat.imageOrIcon : cat.image) as string} alt={cat.name} fill sizes="(max-width:640px) 100vw,33vw" className="object-cover" />
                   ) : (
                     <span className="flex h-full items-center justify-center text-5xl text-brass-light">
-                      {cat.icon || <FolderTree className="h-12 w-12" />}
+                      {cat.icon || (cat.imageOrIcon && !cat.imageOrIcon.startsWith("http") ? cat.imageOrIcon : <FolderTree className="h-12 w-12" />)}
                     </span>
                   )}
                 </div>

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { ImagePlus, Plus, Trash2 } from "lucide-react";
 import { MENU_CATEGORIES, type CateringPackage, type Category } from "@/types";
 import {
-  pkgCategoryName, pkgImages, pkgMenu, pkgMinGuests, pkgPrice, pkgPublished, pkgTitle,
+  idOf, pkgCategoryId, pkgImages, pkgMenu, pkgMinGuests, pkgPrice, pkgPublished, pkgTitle,
 } from "@/lib/normalize";
 import { Button, FieldError, Input, Label, Select, Textarea } from "./ui";
 
@@ -40,7 +40,7 @@ export function packageToForm(pkg?: CateringPackage | null): PackageFormValues {
   }
   const images = pkgImages(pkg);
   return {
-    title: pkgTitle(pkg), description: pkg.description ?? "", category: pkgCategoryName(pkg),
+    title: pkgTitle(pkg), description: pkg.description ?? "", category: pkgCategoryId(pkg),
     pricePerPerson: pkgPrice(pkg), minGuests: pkgMinGuests(pkg),
     image: images[0] ?? "", imagesText: images.slice(1).join("\n"),
     additionalInfo: pkg.additionalInfo ?? "",
@@ -60,13 +60,14 @@ export function formToPayload(values: PackageFormValues) {
     .map((s) => s?.trim()).filter(Boolean) as string[];
   return {
     title: values.title.trim(), name: values.title.trim(),
-    description: values.description.trim(), category: values.category,
+    description: values.description.trim(), categoryId: values.category,
     pricePerPerson: values.pricePerPerson, price: values.pricePerPerson,
     minGuests: values.minGuests, images, image: images[0] ?? "",
     additionalInfo: values.additionalInfo?.trim() || undefined,
     isPublished: values.isPublished, published: values.isPublished,
     isAvailable: values.isAvailable, available: values.isAvailable,
-    menuItems: values.menuItems.map((m) => ({
+    menuItems: values.menuItems.map((m, i) => ({
+      id: `item-${i + 1}`,
       name: m.name.trim(), description: m.description?.trim() || undefined,
       category: m.category, image: m.image?.trim() || undefined,
     })),
@@ -83,11 +84,9 @@ export function PackageForm({ initial, categories, submitting, submitLabel, onSu
   const { fields, append, remove } = useFieldArray({ control: form.control, name: "menuItems" });
   const imagePreview = form.watch("image");
   const errors = form.formState.errors;
-  const categoryNames = [...new Set([
-    ...categories.map((c) => c.name),
-    ...(initial ? [pkgCategoryName(initial)] : []),
-    "Wedding", "Birthday", "Corporate", "Buffet",
-  ].filter(Boolean))];
+  const categoryOptions = categories
+    .map((c) => ({ id: idOf(c), name: c.name }))
+    .filter((c) => c.id);
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
@@ -101,7 +100,7 @@ export function PackageForm({ initial, categories, submitting, submitLabel, onSu
           <Label htmlFor="pkg-category">Category *</Label>
           <Select id="pkg-category" {...form.register("category")}>
             <option value="">Select a category</option>
-            {categoryNames.map((c) => <option key={c} value={c}>{c}</option>)}
+            {categoryOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
           <FieldError message={errors.category?.message} />
         </div>

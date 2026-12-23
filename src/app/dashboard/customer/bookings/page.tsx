@@ -8,7 +8,7 @@ import { useApi } from "@/hooks/use-api";
 import { apiPatch, friendlyError } from "@/lib/api";
 import {
   asArray, bookingId, bookingImage, bookingStatus, bookingTitle, bookingTotal,
-  idOf, txAmount, txMethod, txStatus,
+  idOf, txAmount, txId, txMethod, txStatus,
 } from "@/lib/normalize";
 import { cn, formatBDT, formatDate, formatDateTime } from "@/lib/utils";
 import type { Booking, Transaction } from "@/types";
@@ -104,7 +104,7 @@ export default function CustomerBookings() {
               <tr key={idOf(t)} className="transition hover:bg-ivory/70">
                 <Td className="font-medium text-forest">
                   <span className="flex items-center gap-2"><Receipt className="h-4 w-4 text-brass" />
-                    {t.transactionId || t.tranId || `#${idOf(t).slice(-8).toUpperCase()}`}</span>
+                    {txId(t)}</span>
                 </Td>
                 <Td>{formatDateTime(t.paidAt || t.createdAt)}</Td>
                 <Td>{txMethod(t)}</Td>

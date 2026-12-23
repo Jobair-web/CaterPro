@@ -30,7 +30,8 @@ export function ProfileForm({ user, withBusiness, onSaved }: {
     defaultValues: {
       name: user.name ?? "", phone: user.phone ?? "", image: user.image ?? "",
       businessName: bp.businessName ?? "", businessDescription: bp.description ?? "",
-      businessAddress: bp.address ?? "", businessPhone: bp.phone ?? "", businessLogo: bp.logo ?? "",
+      businessAddress: bp.address ?? "", businessPhone: bp.contactNumber ?? bp.phone ?? "",
+      businessLogo: bp.businessImage ?? bp.logo ?? "",
     },
   });
   const imagePreview = form.watch("image");
@@ -47,8 +48,8 @@ export function ProfileForm({ user, withBusiness, onSaved }: {
           businessName: values.businessName?.trim() || undefined,
           description: values.businessDescription?.trim() || undefined,
           address: values.businessAddress?.trim() || undefined,
-          phone: values.businessPhone?.trim() || undefined,
-          logo: values.businessLogo?.trim() || undefined,
+          contactNumber: values.businessPhone?.trim() || undefined,
+          businessImage: values.businessLogo?.trim() || undefined,
         };
       }
       await apiPatch("/api/me", payload);

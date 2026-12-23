@@ -4,9 +4,9 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 import type { Booking, Transaction } from "@/types";
 import { MENU_CATEGORIES } from "@/types";
 import {
-  bookingCustomerName, bookingGuests, bookingId, bookingImage, bookingManagerName,
-  bookingMenu, bookingPricePerPerson, bookingTitle, bookingTotal, idOf, personName,
-  txAmount, txMethod, txStatus,
+  bookingCode, bookingCustomerName, bookingGuests, bookingImage, bookingManagerName,
+  bookingMenu, bookingPricePerPerson, bookingTitle, bookingTotal, personName,
+  txAmount, txId, txMethod, txStatus,
 } from "@/lib/normalize";
 import { formatBDT, formatDate, formatDateTime } from "@/lib/utils";
 import { BookingStatusBadge, PaymentStatusBadge, StatusBadge } from "./status-badge";
@@ -16,7 +16,7 @@ export function BookingSummary({ booking, showCustomer, showManager }: {
 }) {
   const menu = bookingMenu(booking);
   const rows: [string, React.ReactNode][] = [
-    ["Booking ID", `#${bookingId(booking).slice(-8).toUpperCase()}`],
+    ["Booking ID", bookingCode(booking)],
     ...(showCustomer ? [["Customer", bookingCustomerName(booking)] as [string, React.ReactNode]] : []),
     ...(showManager ? [["Catering partner", bookingManagerName(booking)] as [string, React.ReactNode]] : []),
     ["Event type", booking.eventType || "—"],
@@ -114,7 +114,7 @@ export function StatusTracker({ booking }: { booking: Booking }) {
 export function TransactionSummary({ tx }: { tx: Transaction }) {
   const booking = typeof tx.bookingId === "object" ? tx.bookingId : tx.booking;
   const rows: [string, React.ReactNode][] = [
-    ["Transaction ID", tx.transactionId || tx.tranId || `#${idOf(tx).slice(-8).toUpperCase()}`],
+    ["Transaction ID", txId(tx)],
     ["Customer", tx.customerName || personName(tx.customer ?? tx.customerId, "Customer")],
     ["Catering partner", tx.managerName || personName(tx.manager ?? tx.managerId, "—")],
     ...(booking ? [["Booking", bookingTitle(booking)] as [string, React.ReactNode]] : []),

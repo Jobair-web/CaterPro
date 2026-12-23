@@ -18,7 +18,11 @@ export const pkgImages = (p: CateringPackage): string[] => {
 };
 export const pkgMenu = (p: CateringPackage) => p.menuItems ?? p.menu ?? [];
 export const pkgCategoryName = (p: CateringPackage): string =>
-  typeof p.category === "string" ? p.category : p.category?.name ?? "Catering";
+  (typeof p.category === "string" ? p.category : p.category?.name) ||
+  (typeof p.categoryId === "object" ? p.categoryId?.name : undefined) ||
+  "Catering";
+export const pkgCategoryId = (p: CateringPackage): string =>
+  typeof p.categoryId === "string" ? p.categoryId : idOf(p.categoryId);
 export const pkgManager = (p: CateringPackage): User | null => {
   const m = (typeof p.manager === "object" ? p.manager : null) ??
     (typeof p.managerId === "object" ? (p.managerId as User) : null);
@@ -30,6 +34,9 @@ export const pkgPublished = (p: CateringPackage) =>
   p.isPublished ?? p.published ?? p.isAvailable ?? p.available ?? true;
 
 export const bookingId = (b: Booking) => idOf(b);
+export const bookingCode = (b: Booking) => b.bookingCode || `#${bookingId(b).slice(-8).toUpperCase()}`;
+export const txId = (t: Transaction) =>
+  t.tran_id || t.transactionId || t.tranId || `#${idOf(t).slice(-8).toUpperCase()}`;
 export const bookingStatus = (b: Booking) => String(b.status ?? b.bookingStatus ?? "Pending");
 export const bookingPaymentStatus = (b: Booking) => String(b.paymentStatus ?? "Pending");
 export const isAwaitingPayment = (b: Booking) =>

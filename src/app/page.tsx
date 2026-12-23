@@ -184,7 +184,7 @@ export default function HomePage() {
           description="Whatever you are celebrating, there is a menu shaped for it." />
         {categories.loading ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
-  {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-56" />)}
+            {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-56" />)}
           </div>
         ) : categories.error ? <ErrorState message={categories.error} onRetry={categories.refetch} /> :
           categoryItems.length === 0 ? (
@@ -193,9 +193,9 @@ export default function HomePage() {
           ) : (
             <div className="grid items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-5">
               {categoryItems.slice(0, 8).map((cat) => (
-                <Link key={idOf(cat) || cat.name} href={`/packages?category=${encodeURIComponent(cat.name)}`}
+                <Link key={idOf(cat) || cat.name} href={`/packages?category=${encodeURIComponent(cat.slug || cat.name)}`}
                   className="group relative block h-56 overflow-hidden rounded-2xl shadow-card transition-shadow hover:shadow-lift">
-                <Image src={(cat.imageOrIcon?.startsWith("http") ? cat.imageOrIcon : cat.image) || "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"}
+                  <Image src={(cat.imageOrIcon?.startsWith("http") ? cat.imageOrIcon : cat.image) || "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80"}
                     alt={cat.name} fill sizes="(max-width:640px) 100vw,(max-width:1024px) 50vw,25vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105" />
                   <span className="absolute inset-0 bg-forest-dark/45 transition group-hover:bg-forest-dark/55" />
@@ -255,9 +255,9 @@ export default function HomePage() {
                     “{t.comment || t.message || t.text || "Wonderful food and service."}”
                   </p>
                   <div className="mt-5 flex items-center gap-3">
-                    {t.image ? (
+                    {(t.customerImage || t.image) ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={t.image} alt="" className="h-11 w-11 rounded-full object-cover" />
+                      <img src={(t.customerImage || t.image) as string} alt="" className="h-11 w-11 rounded-full object-cover" />
                     ) : (
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest font-bold text-ivory">
                         {(t.name || t.customerName || "C").charAt(0).toUpperCase()}
@@ -265,7 +265,7 @@ export default function HomePage() {
                     )}
                     <div>
                       <p className="text-sm font-semibold text-forest">{t.name || t.customerName || "CaterPro customer"}</p>
-                      {t.eventType && <p className="text-xs text-ink/55">{t.eventType}</p>}
+                      {(t.packageTitle || t.eventType) && <p className="text-xs text-ink/55">{t.packageTitle || t.eventType}</p>}
                     </div>
                   </div>
                 </Card>

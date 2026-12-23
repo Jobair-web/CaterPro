@@ -13,9 +13,9 @@ export function monthlySeries(
 ): { month: string; revenue: number; bookings: number }[] {
   if (stats?.monthlyRevenue?.length) {
     return stats.monthlyRevenue.map((m) => ({
-  month: m.label || String(m.month), revenue: num(m.revenue),
-  bookings: num(m.bookings ?? m.transactions),
-}));
+      month: m.label || String(m.month), revenue: num(m.revenue),
+      bookings: num(m.bookings ?? m.transactions),
+    }));
   }
   const map = new Map<string, { month: string; revenue: number; bookings: number; sort: number }>();
   const bucket = (iso?: string) => {
@@ -46,7 +46,7 @@ export function monthlySeries(
     .map(({ month, revenue, bookings: count }) => ({ month, revenue, bookings: count }));
 }
 export function statusSeries(stats: Stats | null, bookings: Booking[]): { status: string; count: number }[] {
-  const raw = stats?.bookingsByStatus;
+  const raw = stats?.bookingsByStatus ?? stats?.statusDistribution ?? stats?.statusBreakdown;
   if (Array.isArray(raw) && raw.length) {
     return raw.map((r) => ({
       status: r.status === "Completed" ? "Completed / Awaiting Payment" : r.status,

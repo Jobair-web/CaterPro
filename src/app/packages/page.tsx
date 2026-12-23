@@ -73,6 +73,8 @@ function PackagesContent() {
   const items = asArray<CateringPackage>(packages.data?.items ?? packages.data);
   const total = packages.data?.total ?? items.length;
   const totalPages = Math.max(1, packages.data?.totalPages ?? Math.ceil(total / PAGE_SIZE));
+  const categoryLabel = asArray<Category>(categories.data)
+    .find((c) => (c.slug || c.name) === category || c.name === category)?.name ?? category;
   const hasFilters = Boolean(q || category || minPrice || maxPrice || sort !== "newest");
 
   const toggleWishlist = async (pkg: CateringPackage) => {
@@ -121,9 +123,9 @@ function PackagesContent() {
               onChange={(e) => updateParams({ category: e.target.value || null, page: null })}>
               <option value="">All categories</option>
               {asArray<Category>(categories.data).map((c) => (
-                <option key={idOf(c) || c.name} value={c.name}>{c.name}</option>
+                <option key={idOf(c) || c.name} value={c.slug || c.name}>{c.name}</option>
               ))}
-              {category && !asArray<Category>(categories.data).some((c) => c.name === category) && (
+              {category && !asArray<Category>(categories.data).some((c) => (c.slug || c.name) === category || c.name === category) && (
                 <option value={category}>{category}</option>
               )}
             </Select>
@@ -161,7 +163,7 @@ function PackagesContent() {
       <p className="mb-5 flex items-center gap-2 text-sm text-ink/65" aria-live="polite">
         <SlidersHorizontal className="h-4 w-4 text-brass" />
         {packages.loading ? "Searching packages…" :
-          `${total} package${total === 1 ? "" : "s"} found${category ? ` in ${category}` : ""}${minPrice || maxPrice ? ` · ${minPrice ? formatBDT(Number(minPrice)) : "any"} – ${maxPrice ? formatBDT(Number(maxPrice)) : "any"} per person` : ""}`}
+          `${total} package${total === 1 ? "" : "s"} found${category ? ` in ${categoryLabel}` : ""}${minPrice || maxPrice ? ` · ${minPrice ? formatBDT(Number(minPrice)) : "any"} – ${maxPrice ? formatBDT(Number(maxPrice)) : "any"} per person` : ""}`}
       </p>
 
       {packages.loading ? <CardSkeletonGrid /> :

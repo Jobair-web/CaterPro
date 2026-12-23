@@ -2,7 +2,8 @@ export type Role = "customer" | "manager" | "admin";
 
 export interface BusinessProfile {
   businessName?: string; description?: string; address?: string;
-  phone?: string; logo?: string; website?: string; tradeLicense?: string;
+  phone?: string; logo?: string; contactNumber?: string; businessImage?: string;
+  website?: string; tradeLicense?: string;
   [key: string]: unknown;
 }
 
@@ -17,8 +18,8 @@ export interface User {
 }
 
 export interface Category {
-  id?: string; _id?: string; name: string;
- description?: string; image?: string; icon?: string; imageOrIcon?: string;
+  id?: string; _id?: string; name: string; slug?: string;
+  description?: string; image?: string; icon?: string; imageOrIcon?: string;
   packageCount?: number; count?: number;
   [key: string]: unknown;
 }
@@ -35,7 +36,7 @@ export interface MenuItem {
 export interface CateringPackage {
   id?: string; _id?: string;
   title?: string; name?: string; description?: string;
-  category?: string | Category; categoryId?: string;
+  category?: string | Category; categoryId?: string | Category;
   pricePerPerson?: number; price?: number;
   minGuests?: number; minimumGuests?: number; maxGuests?: number;
   images?: string[]; image?: string; coverImage?: string;
@@ -65,7 +66,7 @@ export interface BookingSnapshot {
 }
 
 export interface Booking {
-  id?: string; _id?: string;
+  id?: string; _id?: string; bookingCode?: string;
   packageId?: string | CateringPackage; package?: CateringPackage;
   packageSnapshot?: BookingSnapshot; snapshot?: BookingSnapshot;
   customerId?: string | User; customer?: User | string; customerName?: string; customerEmail?: string; customerPhone?: string;
@@ -90,15 +91,15 @@ export interface Transaction {
   amount?: number; totalAmount?: number;
   method?: string; paymentMethod?: string; gateway?: string;
   status?: PaymentStatus | string; paymentStatus?: PaymentStatus | string;
-  transactionId?: string; tranId?: string; valId?: string;
-  createdAt?: string; paidAt?: string;
+  transactionId?: string; tranId?: string; tran_id?: string; valId?: string; val_id?: string;
+  createdAt?: string; paidAt?: string; verifiedAt?: string;
   [key: string]: unknown;
 }
 
 export interface Testimonial {
   id?: string; _id?: string; name?: string; customerName?: string;
   rating?: number; comment?: string; message?: string; text?: string;
-  image?: string; eventType?: string;
+  image?: string; customerImage?: string | null; packageTitle?: string; eventType?: string;
   [key: string]: unknown;
 }
 
@@ -118,10 +119,10 @@ export interface Stats {
   revenueReceived?: number; awaitingPayment?: number; pendingPayment?: number;
   totalPackages?: number; totalCustomers?: number; totalManagers?: number;
   totalUsers?: number; totalTransactions?: number; wishlistCount?: number;
- monthlyRevenue?: { month: string | number; label?: string; revenue: number; bookings?: number; transactions?: number }[];
-bookingsByStatus?: { status: string; count: number }[] | Record<string, number>;
-statusDistribution?: { status: string; count: number }[];
-statusBreakdown?: { status: string; count: number }[];
+  monthlyRevenue?: { month: string | number; label?: string; revenue: number; bookings?: number; transactions?: number }[];
+  bookingsByStatus?: { status: string; count: number }[] | Record<string, number>;
+  statusDistribution?: { status: string; count: number }[];
+  statusBreakdown?: { status: string; count: number }[];
   popularPackages?: { title?: string; name?: string; bookings?: number; count?: number; revenue?: number }[];
   recentBookings?: Booking[];
   [key: string]: unknown;

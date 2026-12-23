@@ -5,7 +5,7 @@ import { Clock3, Eye, Receipt, Wallet } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import {
   asArray, bookingCustomerName, bookingId, bookingPaymentStatus, bookingStatus,
-  bookingTitle, bookingTotal, idOf, personName, txAmount, txMethod, txStatus,
+  bookingTitle, bookingTotal, idOf, personName, txAmount, txId, txMethod, txStatus,
 } from "@/lib/normalize";
 import { formatBDT, formatDate, formatDateTime } from "@/lib/utils";
 import type { Booking, Transaction } from "@/types";
@@ -76,7 +76,7 @@ export default function ManagerPayments() {
           <DataTable headers={["Transaction", "Customer", "Date", "Method", "Amount", "Status", ""]} minWidth={820}>
             {payments.map((t) => (
               <tr key={idOf(t)} className="transition hover:bg-ivory/70">
-                <Td className="font-medium text-forest">{t.transactionId || t.tranId || `#${idOf(t).slice(-8).toUpperCase()}`}</Td>
+                <Td className="font-medium text-forest">{txId(t)}</Td>
                 <Td>{t.customerName || personName(t.customer ?? t.customerId, "Customer")}</Td>
                 <Td>{formatDateTime(t.paidAt || t.createdAt)}</Td>
                 <Td>{txMethod(t)}</Td>

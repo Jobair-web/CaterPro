@@ -115,7 +115,10 @@ export default function PackageDetailsPage() {
     setSubmitting(true);
     try {
       const booking = await apiPost<Booking>("/api/bookings", {
-        packageId: pkgId(pkg), eventType: values.eventType, eventDate: values.eventDate,
+        packageId: pkgId(pkg), eventType: values.eventType,
+        // Noon local time: a bare date parses as UTC midnight, which the
+        // server rejects as "not in the future" for same-day events.
+        eventDate: new Date(`${values.eventDate}T12:00:00`).toISOString(),
         location: values.location.trim(), guestCount: values.guestCount,
         specialInstructions: values.specialInstructions?.trim() || undefined,
       });
@@ -222,9 +225,9 @@ export default function PackageDetailsPage() {
           <Card className="mt-10 p-6">
             <h2 className="font-display text-2xl text-forest">Your catering partner</h2>
             <div className="mt-4 flex items-center gap-4">
-              {manager?.businessProfile?.logo || manager?.image ? (
+              {manager?.businessProfile?.businessImage || manager?.businessProfile?.logo || manager?.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={manager.businessProfile?.logo || manager.image || ""} alt=""
+                <img src={manager.businessProfile?.businessImage || manager.businessProfile?.logo || manager.image || ""} alt=""
                   className="h-14 w-14 rounded-full object-cover" />
               ) : (
                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-forest font-display text-xl text-ivory">

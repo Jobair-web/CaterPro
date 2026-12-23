@@ -33,7 +33,9 @@ export function AiChatWidget() {
   const send = async (text: string) => {
     const message = text.trim();
     if (!message || typing) return;
-    const history = messages.filter((m) => m !== GREETING);
+    // Server schema caps history at 20 entries / 4000 chars each.
+    const history = messages.filter((m) => m !== GREETING).slice(-20)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
     setMessages((prev) => [...prev, { role: "user", content: message }]);
     setInput(""); setError(null); setTyping(true);
     try {
@@ -108,7 +110,7 @@ export function AiChatWidget() {
             </div>
             <form onSubmit={(e) => { e.preventDefault(); void send(input); }}
               className="flex gap-2 border-t border-forest/10 bg-white/70 p-3">
-              <Input value={input} onChange={(e) => setInput(e.target.value)}
+              <Input value={input} maxLength={2000} onChange={(e) => setInput(e.target.value)}
                 placeholder="Describe your event…" aria-label="Message the assistant" disabled={typing} />
               <Button type="submit" size="icon" loading={typing} aria-label="Send message" className="h-[42px] w-[42px] shrink-0">
                 {!typing && <Send className="h-4 w-4" />}

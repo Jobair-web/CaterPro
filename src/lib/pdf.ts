@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 import type { Booking } from "@/types";
 import {
-  bookingGuests, bookingId, bookingManagerName, bookingMenu,
+  bookingCode, bookingGuests, bookingId, bookingManagerName, bookingMenu,
   bookingPricePerPerson, bookingStatusLabel, bookingTitle, bookingTotal,
   bookingCustomerName, bookingPaymentStatus,
 } from "./normalize";
@@ -20,7 +20,7 @@ export function downloadBookingPdf(booking: Booking) {
   doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...brass);
   doc.text(paid ? "PAYMENT RECEIPT" : "BOOKING QUOTATION", 15, 24);
   doc.setTextColor(247, 243, 234); doc.setFontSize(9);
-  doc.text(`Booking #${bookingId(booking).slice(-8).toUpperCase()}`, 150, 16);
+  doc.text(`Booking ${bookingCode(booking)}`, 150, 16);
   doc.text(`Issued ${formatDate(new Date().toISOString())}`, 150, 22);
 
   let y = 46;
