@@ -15,7 +15,11 @@ function getMongoClient(): MongoClient {
   if (!globalForMongo.__caterproMongo) {
     const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/caterpro";
     globalForMongo.__caterproMongo = new MongoClient(uri, {
-      serverSelectionTimeoutMS: 3000,
+      // Generous timeouts: a single slow Atlas connection must not poison the
+      // cached client ("Topology is closed") and break every later sign-in.
+      serverSelectionTimeoutMS: 15000,
+      connectTimeoutMS: 15000,
+      maxPoolSize: 10,
     });
   }
   return globalForMongo.__caterproMongo;
@@ -42,7 +46,9 @@ export const auth = betterAuth({
       role: { type: "string", required: false, defaultValue: "customer", input: false },
       isActive: { type: "boolean", required: false, defaultValue: true, input: false },
       phone: { type: "string", required: false, input: true },
-  businessProfile: { type: "json", required: false, input: false },
+      // No defaultValue: the Mongo adapter stores json defaults as the string
+      // "{}", which breaks Mongoose nested-object validation on the server.
+      businessProfile: { type: "json", required: false, input: false },
       wishlist: { type: "string[]", required: false, defaultValue: [], input: false },
     },
   },
