@@ -54,11 +54,17 @@ function RegisterContent() {
     try {
       // NOTE: role is never sent — BetterAuth additionalFields marks it input:false,
       // so every new account starts as "customer" (admins promote managers later).
-      const { error } = await signUp.email({
+      const payload = {
         name: values.name.trim(), email: values.email.trim(), password: values.password,
         image: values.image?.trim() || undefined,
         phone: values.phone.trim(),
-      } as Parameters<typeof signUp.email>[0]);
+      } as Parameters<typeof signUp.email>[0];
+      let result = await signUp.email(payload);
+      for (let attempt = 0; attempt < 2 && result.error && (result.error.status ?? 0) >= 500; attempt++) {
+        await new Promise((r) => setTimeout(r, 1500));
+        result = await signUp.email(payload);
+      }
+      const { error } = result;
       if (error) {
         toast.error(/already|exists/i.test(error.message ?? "")
           ? "An account with this email already exists. Try signing in instead."

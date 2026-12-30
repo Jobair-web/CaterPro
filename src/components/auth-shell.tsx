@@ -11,7 +11,12 @@ export function GoogleButton({ callbackURL }: { callbackURL: string }) {
   const onGoogle = async () => {
     setLoading(true);
     try {
-      const { error } = await signIn.social({ provider: "google", callbackURL });
+      let result = await signIn.social({ provider: "google", callbackURL });
+      for (let attempt = 0; attempt < 2 && result.error && (result.error.status ?? 0) >= 500; attempt++) {
+        await new Promise((r) => setTimeout(r, 1500));
+        result = await signIn.social({ provider: "google", callbackURL });
+      }
+      const { error } = result;
       if (error) { toast.error(error.message || "Google sign-in failed. Please try again."); setLoading(false); }
     } catch {
       toast.error("Google sign-in failed. Please try again.");

@@ -42,7 +42,14 @@ function LoginContent() {
   const onSubmit = async (values: Values) => {
     setSubmitting(true);
     try {
-      const { error } = await signIn.email({ email: values.email.trim(), password: values.password });
+      // Auto-retry on server errors only (never on wrong credentials): a
+      // transient database hiccup must never surface as a failed sign-in.
+      let result = await signIn.email({ email: values.email.trim(), password: values.password });
+      for (let attempt = 0; attempt < 2 && result.error && (result.error.status ?? 0) >= 500; attempt++) {
+        await new Promise((r) => setTimeout(r, 1500));
+        result = await signIn.email({ email: values.email.trim(), password: values.password });
+      }
+      const { error } = result;
       if (error) {
         toast.error(
           error.status === 401 || /invalid/i.test(error.message ?? "")

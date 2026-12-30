@@ -9,26 +9,21 @@ import { MongoClient } from "mongodb";
  * The MongoClient is created lazily and never connects at import time,
  * so `next build` succeeds without a live MongoDB / Google credentials.
  */
-const globalForMongo = globalThis as unknown as { __caterproMongo?: MongoClient };
-
-function getMongoClient(): MongoClient {
-  if (!globalForMongo.__caterproMongo) {
-    const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/caterpro";
-    globalForMongo.__caterproMongo = new MongoClient(uri, {
-      // Generous timeouts: a single slow Atlas connection must not poison the
-      // cached client ("Topology is closed") and break every later sign-in.
-      serverSelectionTimeoutMS: 15000,
-      connectTimeoutMS: 15000,
-      maxPoolSize: 10,
-    });
-  }
-  return globalForMongo.__caterproMongo;
+function createMongoClient(): MongoClient {
+  const uri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/caterpro";
+  return new MongoClient(uri, {
+    // Generous timeouts: Atlas (free tier) can take several seconds to accept
+    // a fresh connection from a cold serverless instance.
+    serverSelectionTimeoutMS: 20000,
+    connectTimeoutMS: 15000,
+    maxPoolSize: 10,
+  });
 }
 
-const client = getMongoClient();
-const db = client.db(); // database name comes from MONGODB_URI path
-
-export const auth = betterAuth({
+function createAuth() {
+  const client = createMongoClient();
+  const db = client.db(); // database name comes from MONGODB_URI path
+  const instance = betterAuth({
   appName: "CaterPro",
   baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || undefined,
   secret: process.env.BETTER_AUTH_SECRET || "caterpro-dev-secret-change-in-production",
@@ -68,6 +63,30 @@ export const auth = betterAuth({
     }),
     nextCookies(),
   ],
-});
+  });
+  return { instance, client };
+}
+
+type AuthBundle = ReturnType<typeof createAuth>;
+const globalForAuth = globalThis as unknown as { __caterproAuth?: AuthBundle };
+
+export function getAuth() {
+  if (!globalForAuth.__caterproAuth) globalForAuth.__caterproAuth = createAuth();
+  return globalForAuth.__caterproAuth.instance;
+}
+
+/**
+ * Self-healing reset: if the cached Mongo client ever dies
+ * ("MongoTopologyClosedError: Topology is closed"), throw it away and build a
+ * fresh auth instance instead of failing every sign-in until redeploy.
+ */
+export function resetAuth() {
+  const old = globalForAuth.__caterproAuth;
+  globalForAuth.__caterproAuth = createAuth();
+  if (old) void old.client.close().catch(() => undefined);
+  return globalForAuth.__caterproAuth.instance;
+}
+
+export const auth = getAuth();
 
 export type Session = typeof auth.$Infer.Session;
