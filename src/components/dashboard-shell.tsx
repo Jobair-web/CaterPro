@@ -8,7 +8,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { clearTokenCache, signOut, useSession } from "@/lib/auth-client";
+import { clearTokenCache, dashboardPathForRole, signOut, useSession } from "@/lib/auth-client";
+import { apiGet } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
 import { Logo } from "./brand";
@@ -53,8 +54,38 @@ export function DashboardShell({ role, children }: { role: Role; children: React
   const { data: session, isPending } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const user = session?.user as (NonNullable<typeof session>["user"] & { role?: string; isActive?: boolean }) | undefined;
+  // The session role can lag behind the database right after sign-in (stale
+  // cached session), which used to bounce admins/managers to /unauthorized.
+  // Verify the authoritative role from the API before deciding anything.
+  const [verifiedRole, setVerifiedRole] = useState<string | null>(null);
+  const [roleChecked, setRoleChecked] = useState(false);
+  const sessionRole = user?.role;
+  const userId = user?.id;
 
   useEffect(() => { setSidebarOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (isPending || !userId) return;
+    if (sessionRole === role) { setVerifiedRole(role); setRoleChecked(true); return; }
+    let cancelled = false;
+    setRoleChecked(false);
+    void (async () => {
+      for (let attempt = 0; attempt < 3 && !cancelled; attempt++) {
+        try {
+          const me = await apiGet<{ role?: string }>("/api/me");
+          if (cancelled) return;
+          setVerifiedRole(me?.role ?? sessionRole ?? "customer");
+          setRoleChecked(true);
+          return;
+        } catch {
+          // Server may still be waking up; wait and retry before deciding.
+          await new Promise((r) => setTimeout(r, 2000));
+        }
+      }
+      if (!cancelled) { setVerifiedRole(sessionRole ?? "customer"); setRoleChecked(true); }
+    })();
+    return () => { cancelled = true; };
+  }, [isPending, userId, sessionRole, role]);
+
   useEffect(() => {
     if (isPending) return; // never redirect while session is still loading
     if (!user) {
@@ -69,10 +100,11 @@ export function DashboardShell({ role, children }: { role: Role; children: React
       })();
       return;
     }
-    if ((user.role ?? "customer") !== role) router.replace("/unauthorized");
-  }, [isPending, user, role, pathname, router]);
+    if (!roleChecked) return; // never show /unauthorized on an unverified role
+    if (verifiedRole !== role) router.replace(dashboardPathForRole(verifiedRole));
+  }, [isPending, user, role, pathname, router, roleChecked, verifiedRole]);
 
-  if (isPending || !user || (user.role ?? "customer") !== role || user.isActive === false) {
+  if (isPending || !user || !roleChecked || verifiedRole !== role || user.isActive === false) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
